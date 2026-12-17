@@ -10,11 +10,16 @@ if (existsSync('/input')) {
 }
 
 const counts = new Map();
-const words = text.match(/[a-z]+/g);
-if (words) {
-  for (let i = 0; i < words.length; i++) {
-    const w = words[i];
+// Manual scan avoids building a large intermediate array of every word.
+let start = -1;
+for (let i = 0; i <= text.length; i++) {
+  const c = i < text.length ? text.charCodeAt(i) : 0;
+  if (c >= 97 && c <= 122) {
+    if (start < 0) start = i;
+  } else if (start >= 0) {
+    const w = text.slice(start, i);
     counts.set(w, (counts.get(w) || 0) + 1);
+    start = -1;
   }
 }
 
